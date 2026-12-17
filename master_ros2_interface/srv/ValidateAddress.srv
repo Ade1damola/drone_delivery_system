@@ -1,0 +1,19 @@
+#Request
+
+string address
+
+float32 payload
+
+string priority
+
+---
+
+#Response
+
+bool is_valid
+
+string reason
+
+int32 estimated_flight_time
+
+float32 max_payload

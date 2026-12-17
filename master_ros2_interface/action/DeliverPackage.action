@@ -1,0 +1,33 @@
+#Goal
+
+string address
+
+float32 payload
+
+string priority
+
+string delivery_id
+
+---
+
+#Result
+
+bool success
+
+string delivery_id
+
+int32 duration
+
+string notes
+
+---
+
+#Feedback
+
+string phase
+
+float32 distance
+
+int32 battery_percentage
+
+int32 elapsed_time
