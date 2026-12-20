@@ -37,8 +37,10 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
-        node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            node.get_logger().info("Shutting down Flight Monitor Node...")
+            node.destroy_node()
+            rclpy.shutdown()
         
 if __name__ == '__main__':
     main()

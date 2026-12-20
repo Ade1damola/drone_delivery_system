@@ -96,6 +96,7 @@ def main(args=None):
         pass
     finally:
         if rclpy.ok():
+            node.get_logger().info("Shutting down Telemetry Publisher Node...")
             node.destroy_node()
             rclpy.shutdown()
         
