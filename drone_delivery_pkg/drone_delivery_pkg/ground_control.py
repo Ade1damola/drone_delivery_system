@@ -37,6 +37,8 @@ class GroundControl(Node):
         request.address = str(self.get_parameter('address').value)
         request.payload = float(self.get_parameter('payload_kg').value)
         request.priority = str(self.get_parameter('priority').value)
+        
+        self.get_logger().info(f'Validating mission [{self.delivery_id}]: address: "{request.address}", payload= {request.payload} kg, priority: {request.priority}')
 
         future = self.validator.call_async(request)
         rclpy.spin_until_future_complete(self, future)
