@@ -1,0 +1,35 @@
+telemetry_publisher:
+  ros__parameters:
+    drone_id: "drone_alpha"
+    publish_rate_hz: 5.0
+
+mission_validator:
+  ros__parameters:
+    serviceable_zones:
+      - "Lagos Island"
+      - "Victoria Island"
+      - "Lekki"
+      - "Ikoyi"
+      - "Yaba"
+    max_payload_kg: 5.0
+    base_flight_time_sec: 180.0
+    express_multiplier: 0.7
+    emergency_multiplier: 0.5
+    max_flight_time_sec: 600.0
+
+delivery_server:
+  ros__parameters:
+    total_distance_m: 3500.0
+    flight_speed_ms: 12.5
+    min_battery_pct: 15.0
+
+flight_monitor:
+  ros__parameters:
+    battery_warn_pct: 30.0
+
+ground_control:
+  ros__parameters:
+      address: "45 Marina Street, Lagos Island"
+      payload_kg: 2.5
+      priority: "express"
+      cancel_after_sec: 0.0
