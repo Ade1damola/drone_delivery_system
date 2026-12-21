@@ -30,21 +30,21 @@ class MissionValidator(Node):
         if not any(zone.lower() in address for zone in serviceable_zones):
             response.is_valid = False
             response.reason = f"Address '{request.address}' is not in a serviceable zone."
-            response.estimated_flight_time = 0
+            response.estimated_flight_time = 0.0
             return response
         
         payload = request.payload
         if payload > max_payload_kg:
             response.is_valid = False
             response.reason = f"Payload weight {payload} kg exceeds the maximum allowed {max_payload_kg} kg."
-            response.estimated_flight_time = 0
+            response.estimated_flight_time = 0.0
             return response
         
         priority = request.priority.lower()
         if priority not in ['standard', 'express', 'emergency']:
             response.is_valid = False
             response.reason = f"Priority '{priority}' is not valid. Must be 'standard', 'express', or 'emergency'."
-            response.estimated_flight_time = 0
+            response.estimated_flight_time = 0.0
             return response
         if priority == 'emergency':
             flight_time_sec = base_flight_time_sec * emergency_multiplier
@@ -56,7 +56,7 @@ class MissionValidator(Node):
         if flight_time_sec > max_flight_time_sec:
             response.is_valid = False
             response.reason = f"Estimated flight time {flight_time_sec} sec exceeds the limit of {max_flight_time_sec} sec."
-            response.estimated_flight_time = 0
+            response.estimated_flight_time = 0.0
             return response
         
         response.is_valid = True
@@ -73,7 +73,8 @@ def main(args=None):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
         
 if __name__ == '__main__':
     main()
