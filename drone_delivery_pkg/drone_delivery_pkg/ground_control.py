@@ -13,7 +13,7 @@ class GroundControl(Node):
         self.declare_parameter('address', '45 Marina Street, Lagos Island')
         self.declare_parameter('payload_kg', 2.5)
         self.declare_parameter('priority', 'express')
-        self.declare_parameter('cancel_after_sec', 0.0)
+        self.declare_parameter('cancel_after_sec', 15.0)
 
         self.validator = self.create_client(ValidateAddress, '/validate_address')
         self.action_client = ActionClient(self, DeliverPackage, '/deliver_package')
@@ -41,7 +41,10 @@ class GroundControl(Node):
         self.get_logger().info(f'Validating mission [{self.delivery_id}]: address: "{request.address}", payload= {request.payload} kg, priority: {request.priority}')
 
         future = self.validator.call_async(request)
-        rclpy.spin_until_future_complete(self, future)
+        rclpy.spin_until_future_complete(self, future, timeout_sec=5.0)
+        if not future.done():
+            self.get_logger().error('Validation timed out after 5 s.')
+            return False
         result = future.result()
 
         if result is None or not result.is_valid:
@@ -49,7 +52,7 @@ class GroundControl(Node):
             self.get_logger().warn(f'Validation failed: {reason}')
             return False
 
-        self.get_logger().info(f'Mission Validated. The estimated fight time is {result.estimated_flight_time:.0f}s.')
+        self.get_logger().info(f'Mission Validated. The estimated flight time is {result.estimated_flight_time:.0f}s.')
 
         if not self.action_client.wait_for_server(timeout_sec=5.0):
             self.get_logger().error('Delivery Server not available')
@@ -65,10 +68,10 @@ class GroundControl(Node):
             goal,
             feedback_callback=self.feedback_callback,
         )
-        send_future.add_done_callback(self.goal_response_callback)
+        send_future.add_done_callback(self.goal_callback)
         return True
 
-    def goal_response_callback(self, future):
+    def goal_callback(self, future):
         goal_handle = future.result()
         if goal_handle is None or not goal_handle.accepted:
             self.get_logger().warn('Goal rejected.')
