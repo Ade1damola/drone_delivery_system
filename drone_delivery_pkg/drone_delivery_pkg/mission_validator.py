@@ -1,6 +1,7 @@
 import rclpy
 from rclpy.node import Node
 from master_ros2_interface.srv import ValidateAddress
+from rcl_interfaces.msg import SetParametersResult
 
 class MissionValidator(Node):
     def __init__(self):
@@ -16,6 +17,54 @@ class MissionValidator(Node):
         self.srv = self.create_service(ValidateAddress, '/validate_address', self.handle_validate_address)
         self.get_logger().info('Started Address Validator Server')
         
+        self.add_on_set_parameters_callback(self.parameter_callback)
+
+    def parameter_callback(self, params):
+        for param in params:
+            if param.name == 'serviceable_zones':
+                if len(param.value) == 0:
+                    return SetParametersResult(
+                        successful=False,
+                        reason='Zones list cannot be empty'
+                    )
+
+            elif param.name == 'max_payload_kg':
+                if param.value <= 0:
+                    return SetParametersResult(
+                        successful=False,
+                        reason='max_payload_kg must be greater than 0'
+                    )
+
+            elif param.name == 'base_flight_time_sec':
+                if param.value <= 0:
+                    return SetParametersResult(
+                        successful=False,
+                        reason='base_flight_time_sec must be greater than 0'
+                    )
+
+            elif param.name == 'express_multiplier':
+                if param.value <= 0:
+                    return SetParametersResult(
+                        successful=False,
+                        reason='express_multiplier must be greater than 0'
+                    )
+
+            elif param.name == 'emergency_multiplier':
+                if param.value <= 0:
+                    return SetParametersResult(
+                        successful=False,
+                        reason='emergency_multiplier must be greater than 0'
+                    )
+
+            elif param.name == 'max_flight_time_sec':
+                if param.value <= 0:
+                    return SetParametersResult(
+                        successful=False,
+                        reason='max_flight_time_sec must be greater than 0'
+                    )
+
+        return SetParametersResult(successful=True)
+
     def handle_validate_address(self, request, response):
         serviceable_zones = self.get_parameter('serviceable_zones').value
         max_payload_kg = float(self.get_parameter('max_payload_kg').value)
