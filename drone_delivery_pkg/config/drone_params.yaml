@@ -32,4 +32,4 @@ ground_control:
       address: "45 Marina Street, Lagos Island"
       payload_kg: 2.5
       priority: "express"
-      cancel_after_sec: 0.0
+      cancel_after_sec: 15.0
